@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتالوج احمد شرف لحساب كتلة الجسم</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Using Cairo font for Arabic text */
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        /* Custom styles for better visual appeal */
+        .calculator-card {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease-in-out;
+        }
+        .calculator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .result-box {
+            transition: all 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="calculator-card w-full max-w-md mx-auto bg-white rounded-2xl p-8">
+        
+        <!-- Main Title -->
+        <h1 class="text-3xl md:text-4xl font-bold text-center text-gray-800 mb-2">
+            كتالوج احمد شرف لحساب كتلة الجسم
+        </h1>
+        <p class="text-center text-gray-500 mb-8">أدخل طولك ووزنك أدناه لحساب مؤشر كتلة الجسم.</p>
+
+        <!-- BMI Calculator Form -->
+        <form id="bmiForm" class="space-y-6">
+            
+            <!-- Height Input -->
+            <div>
+                <label for="height" class="block text-lg font-medium text-gray-700 mb-2">الطول (بالسنتيمتر)</label>
+                <input type="number" id="height" name="height" placeholder="مثال: 175" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-lg text-right focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+
+            <!-- Weight Input -->
+            <div>
+                <label for="weight" class="block text-lg font-medium text-gray-700 mb-2">الوزن (بالكيلوجرام)</label>
+                <input type="number" id="weight" name="weight" placeholder="مثال: 70" class="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-lg text-right focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="w-full bg-indigo-600 text-white font-bold text-lg py-3 px-4 rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-transform transform hover:scale-105">
+                احسب مؤشر كتلة الجسم
+            </button>
+        </form>
+
+        <!-- Result Display Area -->
+        <div id="result" class="result-box mt-8 text-center opacity-0 scale-95">
+            <h2 class="text-xl font-semibold text-gray-700">النتيجة:</h2>
+            <p id="bmiValue" class="text-5xl font-bold my-2"></p>
+            <p id="bmiCategory" class="text-xl font-medium px-4 py-2 rounded-full inline-block"></p>
+        </div>
+        
+    </div>
+
+    <script>
+        // Get elements from the DOM
+        const bmiForm = document.getElementById('bmiForm');
+        const heightInput = document.getElementById('height');
+        const weightInput = document.getElementById('weight');
+        const resultDiv = document.getElementById('result');
+        const bmiValueP = document.getElementById('bmiValue');
+        const bmiCategoryP = document.getElementById('bmiCategory');
+
+        bmiForm.addEventListener('submit', function(event) {
+            // Prevent the default form submission behavior
+            event.preventDefault();
+
+            // Get height and weight values and convert them to numbers
+            const height = parseFloat(heightInput.value);
+            const weight = parseFloat(weightInput.value);
+
+            // Validate the inputs
+            if (isNaN(height) || isNaN(weight) || height <= 0 || weight <= 0) {
+                // If inputs are invalid, show an error message (we can enhance this later)
+                bmiValueP.textContent = "خطأ";
+                bmiCategoryP.textContent = "الرجاء إدخال قيم صحيحة للطول والوزن.";
+                bmiCategoryP.className = 'text-xl font-medium text-red-600';
+                resultDiv.classList.remove('opacity-0', 'scale-95');
+                resultDiv.classList.add('opacity-100', 'scale-100');
+                return;
+            }
+
+            // Calculate BMI: weight (kg) / [height (m)]^2
+            // Convert height from cm to meters by dividing by 100
+            const heightInMeters = height / 100;
+            const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(2); // toFixed(2) rounds to 2 decimal places
+
+            // Determine the BMI category and set appropriate styling
+            let category = '';
+            let categoryClass = '';
+
+            if (bmi < 18.5) {
+                category = 'نقص في الوزن';
+                categoryClass = 'bg-blue-100 text-blue-800';
+            } else if (bmi >= 18.5 && bmi <= 24.9) {
+                category = 'وزن طبيعي';
+                categoryClass = 'bg-green-100 text-green-800';
+            } else if (bmi >= 25 && bmi <= 29.9) {
+                category = 'زيادة في الوزن';
+                categoryClass = 'bg-yellow-100 text-yellow-800';
+            } else if (bmi >= 30 && bmi <= 34.9) {
+                category = 'سمنة (الدرجة الأولى)';
+                categoryClass = 'bg-orange-100 text-orange-800';
+            } else if (bmi >= 35 && bmi <= 39.9) {
+                 category = 'سمنة (الدرجة الثانية)';
+                 categoryClass = 'bg-red-100 text-red-800';
+            } else { // bmi >= 40
+                category = 'سمنة مفرطة (الدرجة الثالثة)';
+                categoryClass = 'bg-red-200 text-red-900';
+            }
+
+            // Display the results
+            bmiValueP.textContent = bmi;
+            bmiCategoryP.textContent = category;
+            
+            // Apply styling classes to the category paragraph
+            bmiCategoryP.className = `text-xl font-medium px-4 py-2 rounded-full inline-block ${categoryClass}`;
+
+            // Make the result visible with an animation
+            resultDiv.classList.remove('opacity-0', 'scale-95');
+            resultDiv.classList.add('opacity-100', 'scale-100');
+        });
+    </script>
+</body>
+</html>
